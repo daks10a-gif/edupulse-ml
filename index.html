@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Performance Predictor & Early Intervention</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    .view-section {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="border-b border-slate-800 bg-slate-900/85 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <!-- Brand -->
+      <button type="button" onclick="switchView('home')" class="flex items-center gap-2.5 text-left group">
+        <div class="w-9 h-9 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center group-hover:border-indigo-400 transition">
+          <svg class="w-5 h-5 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18" />
+            <path d="M7 15l4-4 3 3 6-7" />
+            <circle cx="20" cy="7" r="1.5" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight">
+            EduPulse ML
+          </h1>
+          <p class="text-[11px] text-slate-400 leading-tight">
+            Score Forecasting & Early Intervention
+          </p>
+        </div>
+      </button>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1 bg-slate-950/80 p-1 rounded-xl border border-slate-800">
+        <button id="nav-home" type="button" onclick="switchView('home')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">
+          Home
+        </button>
+        <button id="nav-tutorial" type="button" onclick="switchView('tutorial')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">
+          Tutorial
+        </button>
+        <button id="nav-predictor" type="button" onclick="switchView('predictor')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">
+          Predictor
+        </button>
+      </nav>
+
+      <!-- API Status & Docs -->
+      <div class="flex items-center gap-2.5">
+        <span id="healthBadge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">
+          <span id="healthDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="healthText">Checking API...</span>
+        </span>
+        <a href="/docs" target="_blank" class="hidden sm:inline-block text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          API Docs
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== VIEW 1: STARTING PAGE (HOME) ==================== -->
+  <section id="view-home" class="view-section flex-1">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 lg:py-16">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <!-- Hero Copy -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-indigo-500/10 text-indigo-300 border border-indigo-500/25">
+            <span>Ridge Regression Pipeline</span>
+            <span class="text-slate-600">&bull;</span>
+            <span>Adjusted R&sup2; = 0.99</span>
+          </div>
+
+          <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
+            Predict student scores early. <span class="text-indigo-400">Intervene before exams.</span>
+          </h2>
+
+          <p class="text-sm sm:text-base text-slate-400 leading-relaxed max-w-xl">
+            Enter 16 academic, behavioral, and support indicators to forecast a student's final exam score in real time. Our what-if simulation engine identifies the exact habits that deliver the highest mark gains—filtering out static demographics to keep advice actionable.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <button type="button" onclick="switchView('predictor')" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 transition">
+              Launch Predictor &rarr;
+            </button>
+            <button type="button" onclick="switchView('tutorial')" class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 font-semibold text-sm border border-slate-700 transition">
+              How It Works (Tutorial)
+            </button>
+          </div>
+
+          <!-- Quick Stats Row -->
+          <div class="grid grid-cols-3 gap-4 pt-6 border-t border-slate-800/80">
+            <div>
+              <p class="text-2xl font-bold text-white">0.99</p>
+              <p class="text-xs text-slate-400">Verified Adj. R&sup2;</p>
+            </div>
+            <div>
+              <p class="text-2xl font-bold text-white">16</p>
+              <p class="text-xs text-slate-400">Selected Features</p>
+            </div>
+            <div>
+              <p class="text-2xl font-bold text-white">Top 4</p>
+              <p class="text-xs text-slate-400">Actionable Levers</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero Line Art Illustration (Inline SVG) -->
+        <div class="lg:col-span-6">
+          <div class="bg-slate-900/60 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl">
+            <svg viewBox="0 0 520 380" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Subtle Blueprint Grid -->
+              <g stroke="#1e293b" stroke-width="1">
+                <line x1="40" y1="60" x2="480" y2="60" />
+                <line x1="40" y1="120" x2="480" y2="120" />
+                <line x1="40" y1="180" x2="480" y2="180" />
+                <line x1="40" y1="240" x2="480" y2="240" />
+                <line x1="40" y1="300" x2="480" y2="300" />
+                <line x1="110" y1="40" x2="110" y2="330" />
+                <line x1="210" y1="40" x2="210" y2="330" />
+                <line x1="310" y1="40" x2="310" y2="330" />
+                <line x1="410" y1="40" x2="410" y2="330" />
+              </g>
+
+              <!-- Main Monitor / Dashboard Outline -->
+              <rect x="70" y="55" width="380" height="235" rx="16" stroke="#475569" stroke-width="1.75" fill="#0f172a" fill-opacity="0.7" />
+              <line x1="70" y1="90" x2="450" y2="90" stroke="#334155" stroke-width="1.5" />
+              <!-- Window Dots -->
+              <circle cx="92" cy="72" r="4" stroke="#64748b" stroke-width="1.5" />
+              <circle cx="108" cy="72" r="4" stroke="#64748b" stroke-width="1.5" />
+              <circle cx="124" cy="72" r="4" stroke="#64748b" stroke-width="1.5" />
+
+              <!-- Coordinate Axes inside Monitor -->
+              <path d="M105 120 V255 H315" stroke="#64748b" stroke-width="1.75" stroke-linecap="round" />
+
+              <!-- Baseline Dashed Trajectory (Before Intervention) -->
+              <path d="M115 230 Q175 220 220 205 T300 198" stroke="#f43f5e" stroke-width="1.75" stroke-dasharray="5 5" stroke-linecap="round" />
+              <circle cx="300" cy="198" r="4.5" stroke="#f43f5e" stroke-width="1.75" fill="#0f172a" />
+
+              <!-- Improved Solid Trajectory (After Intervention) -->
+              <path d="M115 230 Q175 205 220 165 T300 128" stroke="#818cf8" stroke-width="2.25" stroke-linecap="round" />
+              <circle cx="115" cy="230" r="4.5" stroke="#818cf8" stroke-width="2" fill="#0f172a" />
+              <circle cx="215" cy="168" r="4.5" stroke="#818cf8" stroke-width="2" fill="#0f172a" />
+              <circle cx="300" cy="128" r="5.5" stroke="#34d399" stroke-width="2.25" fill="#0f172a" />
+
+              <!-- Delta Arrow showing Mark Gain -->
+              <line x1="300" y1="189" x2="300" y2="140" stroke="#34d399" stroke-width="1.75" stroke-linecap="round" />
+              <path d="M294 146 L300 138 L306 146" stroke="#34d399" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+
+              <!-- Right Side Mini Cards (Actionable Levers) -->
+              <rect x="335" y="115" width="95" height="36" rx="8" stroke="#6366f1" stroke-width="1.5" />
+              <line x1="347" y1="128" x2="395" y2="128" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" />
+              <line x1="347" y1="139" x2="415" y2="139" stroke="#34d399" stroke-width="1.5" stroke-linecap="round" />
+
+              <rect x="335" y="162" width="95" height="36" rx="8" stroke="#475569" stroke-width="1.5" />
+              <line x1="347" y1="175" x2="402" y2="175" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" />
+              <line x1="347" y1="186" x2="388" y2="186" stroke="#818cf8" stroke-width="1.5" stroke-linecap="round" />
+
+              <rect x="335" y="209" width="95" height="36" rx="8" stroke="#475569" stroke-width="1.5" />
+              <line x1="347" y1="222" x2="392" y2="222" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" />
+              <line x1="347" y1="233" x2="408" y2="233" stroke="#818cf8" stroke-width="1.5" stroke-linecap="round" />
+
+              <!-- Floating Line Art Graduation Cap (Top Left) -->
+              <g transform="translate(22, 18)">
+                <path d="M28 16 L54 27 L28 38 L2 27 Z" stroke="#818cf8" stroke-width="1.75" stroke-linejoin="round" fill="#0f172a" />
+                <path d="M12 32 V44 C12 48 44 48 44 44 V32" stroke="#818cf8" stroke-width="1.75" stroke-linecap="round" />
+                <line x1="54" y1="27" x2="54" y2="42" stroke="#34d399" stroke-width="1.75" stroke-linecap="round" />
+              </g>
+
+              <!-- Desk / Stand Base -->
+              <line x1="215" y1="290" x2="215" y2="320" stroke="#475569" stroke-width="1.75" />
+              <line x1="305" y1="290" x2="305" y2="320" stroke="#475569" stroke-width="1.75" />
+              <line x1="175" y1="320" x2="345" y2="320" stroke="#64748b" stroke-width="2" stroke-linecap="round" />
+
+              <!-- Minimal Line Art Open Book (Bottom Right) -->
+              <g transform="translate(405, 292)">
+                <path d="M4 12 C18 6 34 6 44 14 V44 C34 38 18 38 4 42 Z" stroke="#94a3b8" stroke-width="1.6" stroke-linejoin="round" fill="#0f172a" />
+                <path d="M84 12 C70 6 54 6 44 14 V44 C54 38 70 38 84 42 Z" stroke="#94a3b8" stroke-width="1.6" stroke-linejoin="round" fill="#0f172a" />
+                <line x1="14" y1="22" x2="34" y2="23" stroke="#475569" stroke-width="1.4" stroke-linecap="round" />
+                <line x1="14" y1="30" x2="32" y2="31" stroke="#475569" stroke-width="1.4" stroke-linecap="round" />
+                <line x1="54" y1="23" x2="74" y2="22" stroke="#475569" stroke-width="1.4" stroke-linecap="round" />
+                <line x1="56" y1="31" x2="74" y2="30" stroke="#475569" stroke-width="1.4" stroke-linecap="round" />
+              </g>
+
+              <!-- Caption Labels -->
+              <text x="115" y="112" fill="#94a3b8" font-size="11" font-family="monospace">EXAM SCORE FORECAST</text>
+              <text x="242" y="122" fill="#34d399" font-size="11" font-family="monospace">+10.2 pts</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Highlight Feature Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-14">
+        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-6">
+          <svg class="w-8 h-8 text-indigo-400 mb-3" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="9" x2="27" y2="9" />
+            <circle cx="12" cy="9" r="3" fill="#0f172a" />
+            <line x1="5" y1="16" x2="27" y2="16" />
+            <circle cx="21" cy="16" r="3" fill="#0f172a" />
+            <line x1="5" y1="23" x2="27" y2="23" />
+            <circle cx="15" cy="23" r="3" fill="#0f172a" />
+          </svg>
+          <h3 class="text-sm font-semibold text-white mb-1.5">Real-Time Profile Sliders</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Adjust attendance, weekly study hours, tutoring sessions, and school support factors or test 1-click student presets.
+          </p>
+        </div>
+
+        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-6">
+          <svg class="w-8 h-8 text-emerald-400 mb-3" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 22 L12 16 L17 20 L26 9" />
+            <path d="M21 9 H26 V14" />
+            <rect x="4" y="4" width="24" height="24" rx="4" stroke-dasharray="3 3" opacity="0.4" />
+          </svg>
+          <h3 class="text-sm font-semibold text-white mb-1.5">What-If Mark Simulation</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Instead of generic tips, the backend simulates upgrading each weak habit individually and ranks suggestions by exact mark gain.
+          </p>
+        </div>
+
+        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-6">
+          <svg class="w-8 h-8 text-amber-400 mb-3" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 4 L27 9 V16 C27 22.5 22.2 26.8 16 29 C9.8 26.8 5 22.5 5 16 V9 L16 4 Z" />
+            <path d="M11.5 16.5 L14.5 19.5 L21 13" />
+          </svg>
+          <h3 class="text-sm font-semibold text-white mb-1.5">Ethical & Actionable Advice</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Static background factors like family income or parental education are used for accuracy but excluded from intervention prompts.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 2: TUTORIAL ("HOW IT WORKS") ==================== -->
+  <section id="view-tutorial" class="view-section hidden flex-1">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-10">
+      <!-- Tutorial Header -->
+      <div class="text-center max-w-2xl mx-auto space-y-3">
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+          Interactive Walkthrough
+        </span>
+        <h2 class="text-3xl font-extrabold text-white tracking-tight">How EduPulse ML Works</h2>
+        <p class="text-sm text-slate-400 leading-relaxed">
+          New here? Follow these four steps to go from raw student indicators to a targeted early-intervention plan in under 30 seconds.
+        </p>
+      </div>
+
+      <!-- 4-Step Visual Guide with Line Art Illustrations -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <!-- Step 1 -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between gap-5">
+          <div>
+            <div class="flex items-center gap-2.5 mb-3">
+              <span class="w-7 h-7 rounded-lg bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 text-xs font-bold flex items-center justify-center">01</span>
+              <h3 class="text-base font-semibold text-white">Enter the Student's 16 Indicators</h3>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Use the sliders for numeric habits (<strong class="text-slate-200">Attendance</strong>, <strong class="text-slate-200">Hours Studied</strong>, <strong class="text-slate-200">Previous Scores</strong>, <strong class="text-slate-200">Tutoring</strong>) and dropdowns for support factors. Not sure where to start? Click any of the three preset buttons at the top of the form.
+            </p>
+          </div>
+          <!-- Line Art SVG: Student Form & Sliders -->
+          <div class="bg-slate-950/80 border border-slate-800/80 rounded-xl p-4">
+            <svg viewBox="0 0 360 130" class="w-full h-28" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Profile Avatar Line Art -->
+              <rect x="20" y="20" width="90" height="90" rx="12" stroke="#475569" stroke-width="1.5" />
+              <circle cx="65" cy="52" r="14" stroke="#818cf8" stroke-width="1.75" />
+              <path d="M40 94 C42 78 88 78 90 94" stroke="#818cf8" stroke-width="1.75" stroke-linecap="round" />
+              <!-- Sliders Line Art -->
+              <line x1="135" y1="36" x2="335" y2="36" stroke="#334155" stroke-width="2" stroke-linecap="round" />
+              <line x1="135" y1="36" x2="265" y2="36" stroke="#818cf8" stroke-width="2.2" stroke-linecap="round" />
+              <circle cx="265" cy="36" r="6" stroke="#818cf8" stroke-width="2" fill="#0f172a" />
+
+              <line x1="135" y1="68" x2="335" y2="68" stroke="#334155" stroke-width="2" stroke-linecap="round" />
+              <line x1="135" y1="68" x2="205" y2="68" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" />
+              <circle cx="205" cy="68" r="6" stroke="#34d399" stroke-width="2" fill="#0f172a" />
+
+              <!-- Dropdown Boxes -->
+              <rect x="135" y="88" width="92" height="24" rx="6" stroke="#475569" stroke-width="1.5" />
+              <line x1="146" y1="100" x2="192" y2="100" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" />
+              <path d="M210 97 L215 103 L220 97" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+
+              <rect x="243" y="88" width="92" height="24" rx="6" stroke="#475569" stroke-width="1.5" />
+              <line x1="254" y1="100" x2="298" y2="100" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" />
+              <path d="M318 97 L323 103 L328 97" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between gap-5">
+          <div>
+            <div class="flex items-center gap-2.5 mb-3">
+              <span class="w-7 h-7 rounded-lg bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 text-xs font-bold flex items-center justify-center">02</span>
+              <h3 class="text-base font-semibold text-white">FastAPI Runs the Ridge ML Pipeline</h3>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Your browser sends a validated JSON payload to <code class="text-indigo-300">POST /predict</code>. The pickled <strong class="text-slate-200">scikit-learn Pipeline</strong> automatically scales numeric values, one-hot encodes categories, and predicts the final exam score (0–100).
+            </p>
+          </div>
+          <!-- Line Art SVG: ML Pipeline Flow -->
+          <div class="bg-slate-950/80 border border-slate-800/80 rounded-xl p-4">
+            <svg viewBox="0 0 360 130" class="w-full h-28" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Box 1: JSON Input -->
+              <rect x="14" y="38" width="72" height="54" rx="10" stroke="#64748b" stroke-width="1.5" />
+              <text x="50" y="62" text-anchor="middle" fill="#cbd5e1" font-size="10" font-family="monospace">16 JSON</text>
+              <text x="50" y="76" text-anchor="middle" fill="#64748b" font-size="9" font-family="monospace">Features</text>
+
+              <!-- Arrow 1 -->
+              <path d="M90 65 H116 M111 60 L117 65 L111 70" stroke="#64748b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+
+              <!-- Box 2: Preprocessor -->
+              <rect x="122" y="30" width="90" height="70" rx="10" stroke="#818cf8" stroke-width="1.75" />
+              <text x="167" y="54" text-anchor="middle" fill="#c7d2fe" font-size="10" font-family="monospace">Pipeline</text>
+              <line x1="136" y1="65" x2="198" y2="65" stroke="#334155" stroke-width="1.2" />
+              <text x="167" y="79" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-family="monospace">Scale + Encode</text>
+              <text x="167" y="91" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-family="monospace">Ridge Model</text>
+
+              <!-- Arrow 2 -->
+              <path d="M216 65 H242 M237 60 L243 65 L237 70" stroke="#34d399" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+
+              <!-- Box 3: Output Score -->
+              <circle cx="294" cy="65" r="34" stroke="#34d399" stroke-width="1.75" stroke-dasharray="4 3" />
+              <circle cx="294" cy="65" r="27" stroke="#34d399" stroke-width="1.5" />
+              <text x="294" y="63" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="bold" font-family="monospace">74.8</text>
+              <text x="294" y="76" text-anchor="middle" fill="#34d399" font-size="8.5" font-family="monospace">SCORE</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between gap-5">
+          <div>
+            <div class="flex items-center gap-2.5 mb-3">
+              <span class="w-7 h-7 rounded-lg bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 text-xs font-bold flex items-center justify-center">03</span>
+              <h3 class="text-base font-semibold text-white">What-If Engine Simulates Mark Gains</h3>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              For every suboptimal actionable habit (like low attendance or 0 tutoring sessions), the engine temporarily tests raising that single habit to the high-performer benchmark and calculates the exact <strong class="text-emerald-300">+marks gained</strong>.
+            </p>
+          </div>
+          <!-- Line Art SVG: Branching What-If Scenarios -->
+          <div class="bg-slate-950/80 border border-slate-800/80 rounded-xl p-4">
+            <svg viewBox="0 0 360 130" class="w-full h-28" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Base Node -->
+              <rect x="18" y="47" width="76" height="36" rx="8" stroke="#f43f5e" stroke-width="1.6" />
+              <text x="56" y="69" text-anchor="middle" fill="#fda4af" font-size="10.5" font-family="monospace">Base: 56.5</text>
+
+              <!-- Branching Curves -->
+              <path d="M94 65 C135 65 135 28 180 28" stroke="#34d399" stroke-width="1.75" />
+              <path d="M94 65 H180" stroke="#818cf8" stroke-width="1.75" />
+              <path d="M94 65 C135 65 135 102 180 102" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3" />
+
+              <!-- Scenario 1 -->
+              <rect x="184" y="14" width="156" height="28" rx="6" stroke="#34d399" stroke-width="1.5" />
+              <text x="194" y="32" fill="#e2e8f0" font-size="9.5" font-family="monospace">Attendance &rarr; 90%</text>
+              <text x="330" y="32" text-anchor="end" fill="#34d399" font-size="9.5" font-weight="bold" font-family="monospace">+4.4</text>
+
+              <!-- Scenario 2 -->
+              <rect x="184" y="51" width="156" height="28" rx="6" stroke="#818cf8" stroke-width="1.5" />
+              <text x="194" y="69" fill="#e2e8f0" font-size="9.5" font-family="monospace">Study &rarr; 25 hrs</text>
+              <text x="330" y="69" text-anchor="end" fill="#818cf8" font-size="9.5" font-weight="bold" font-family="monospace">+3.9</text>
+
+              <!-- Scenario 3 -->
+              <rect x="184" y="88" width="156" height="28" rx="6" stroke="#475569" stroke-width="1.5" />
+              <text x="194" y="106" fill="#94a3b8" font-size="9.5" font-family="monospace">Resources &rarr; High</text>
+              <text x="330" y="106" text-anchor="end" fill="#94a3b8" font-size="9.5" font-family="monospace">+2.0</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between gap-5">
+          <div>
+            <div class="flex items-center gap-2.5 mb-3">
+              <span class="w-7 h-7 rounded-lg bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 text-xs font-bold flex items-center justify-center">04</span>
+              <h3 class="text-base font-semibold text-white">Interpret Risk Tiers & Take Action</h3>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Every prediction is tagged with a risk tier so counselors and students know urgency at a glance:
+              <strong class="text-rose-400">Critical (&lt;64)</strong>,
+              <strong class="text-amber-300">Moderate (64–67.9)</strong>, or
+              <strong class="text-emerald-400">On Track (&ge;68)</strong>. Focus on the top 2–4 ranked actions first.
+            </p>
+          </div>
+          <!-- Line Art SVG: Risk Tier Scale -->
+          <div class="bg-slate-950/80 border border-slate-800/80 rounded-xl p-4">
+            <svg viewBox="0 0 360 130" class="w-full h-28" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Tier 1: Critical -->
+              <rect x="20" y="42" width="100" height="30" rx="6" stroke="#f43f5e" stroke-width="1.6" />
+              <text x="70" y="61" text-anchor="middle" fill="#fda4af" font-size="9.5" font-family="monospace">CRITICAL</text>
+              <text x="70" y="90" text-anchor="middle" fill="#64748b" font-size="9" font-family="monospace">&lt; 64.0</text>
+
+              <!-- Tier 2: Moderate -->
+              <rect x="130" y="42" width="100" height="30" rx="6" stroke="#fbbf24" stroke-width="1.6" />
+              <text x="180" y="61" text-anchor="middle" fill="#fde68a" font-size="9.5" font-family="monospace">MODERATE</text>
+              <text x="180" y="90" text-anchor="middle" fill="#64748b" font-size="9" font-family="monospace">64.0 – 67.9</text>
+
+              <!-- Tier 3: On Track -->
+              <rect x="240" y="42" width="100" height="30" rx="6" stroke="#34d399" stroke-width="1.6" />
+              <text x="290" y="61" text-anchor="middle" fill="#6ee7b7" font-size="9.5" font-family="monospace">ON TRACK</text>
+              <text x="290" y="90" text-anchor="middle" fill="#64748b" font-size="9" font-family="monospace">&ge; 68.0</text>
+
+              <!-- Top Indicator Pin -->
+              <path d="M290 16 V34 M285 29 L290 35 L295 29" stroke="#34d399" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              <text x="290" y="12" text-anchor="middle" fill="#34d399" font-size="8.5" font-family="monospace">TARGET</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tutorial Footer CTA -->
+      <div class="bg-indigo-500/10 border border-indigo-500/25 rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h3 class="text-base font-semibold text-white">Ready to see it in action?</h3>
+          <p class="text-xs text-slate-300 mt-0.5">
+            Jump straight into the predictor with a pre-loaded At-Risk student profile to watch the intervention engine work.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <button type="button" onclick="trySampleStudent()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-lg shadow-indigo-600/25 transition">
+            Try Sample At-Risk Student &rarr;
+          </button>
+          <button type="button" onclick="switchView('predictor')" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs font-semibold border border-slate-700 transition">
+            Open Blank Predictor
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 3: INTERACTIVE PREDICTOR ==================== -->
+  <section id="view-predictor" class="view-section hidden flex-1">
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- LEFT COLUMN: Student Input Form -->
+      <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-base font-semibold text-white">Student Profile Inputs</h2>
+            <p class="text-xs text-slate-400">Adjust any value or pick a preset to run a live forecast</p>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <button type="button" onclick="loadPreset('risk')" class="px-2.5 py-1 rounded-md bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition">
+              Preset: At-Risk
+            </button>
+            <button type="button" onclick="loadPreset('moderate')" class="px-2.5 py-1 rounded-md bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition">
+              Preset: Average
+            </button>
+            <button type="button" onclick="loadPreset('strong')" class="px-2.5 py-1 rounded-md bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition">
+              Preset: On Track
+            </button>
+          </div>
+        </div>
+
+        <form id="predictForm" class="space-y-6">
+          <!-- Numeric Sliders -->
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-indigo-400 mb-3">
+              Academic & Study Metrics
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800">
+                <div class="flex justify-between text-xs mb-1.5">
+                  <label for="Hours_Studied" class="text-slate-300 font-medium">Hours Studied / Week</label>
+                  <span id="val_Hours_Studied" class="font-bold text-indigo-400">12</span>
+                </div>
+                <input type="range" id="Hours_Studied" min="1" max="44" value="12" class="w-full accent-indigo-500" />
+              </div>
+
+              <div class="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800">
+                <div class="flex justify-between text-xs mb-1.5">
+                  <label for="Attendance" class="text-slate-300 font-medium">Attendance (%)</label>
+                  <span id="val_Attendance" class="font-bold text-indigo-400">68%</span>
+                </div>
+                <input type="range" id="Attendance" min="0" max="100" value="68" class="w-full accent-indigo-500" />
+              </div>
+
+              <div class="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800">
+                <div class="flex justify-between text-xs mb-1.5">
+                  <label for="Previous_Scores" class="text-slate-300 font-medium">Previous Exam Score</label>
+                  <span id="val_Previous_Scores" class="font-bold text-indigo-400">62</span>
+                </div>
+                <input type="range" id="Previous_Scores" min="0" max="100" value="62" class="w-full accent-indigo-500" />
+              </div>
+
+              <div class="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800">
+                <div class="flex justify-between text-xs mb-1.5">
+                  <label for="Tutoring_Sessions" class="text-slate-300 font-medium">Tutoring Sessions / Week</label>
+                  <span id="val_Tutoring_Sessions" class="font-bold text-indigo-400">0</span>
+                </div>
+                <input type="range" id="Tutoring_Sessions" min="0" max="10" value="0" class="w-full accent-indigo-500" />
+              </div>
+
+              <div class="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800 sm:col-span-2">
+                <div class="flex justify-between text-xs mb-1.5">
+                  <label for="Physical_Activity" class="text-slate-300 font-medium">Physical Activity (Sessions / Week)</label>
+                  <span id="val_Physical_Activity" class="font-bold text-indigo-400">1</span>
+                </div>
+                <input type="range" id="Physical_Activity" min="0" max="7" value="1" class="w-full accent-indigo-500" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Categorical Factors -->
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-indigo-400 mb-3">
+              Behavioral, Resource & Context Factors
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5 text-xs">
+              <div>
+                <label class="block text-slate-400 mb-1">Parental Involvement</label>
+                <select id="Parental_Involvement" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-indigo-500">
+                  <option value="Low" selected>Low</option>
+                  <option value="Medium">Medium</option>
+                  <option value="High">High</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-slate-400 mb-1">Access to Resources</label>
+                <select id="Access_to_Resources" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-indigo-500">
+                  <option value="Low" selected>Low</option>
+                  <option value="Medium">Medium</option>
+                  <option value="High">High</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-slate-400 mb-1">Motivation Level</label>
+                <select id="Motivation_Level" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-indigo-500">
+                  <option value="Low" selected>Low</option>
+                  <option value="Medium">Medium</option>
+                  <option value="High">High</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-slate-400 mb-1">Peer Influence</label>
+                <select id="Peer_Influence" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-indigo-500">
+                  <option value="Negative" selected>Negative</option>
+                  <option value="Neutral">Neutral</option>
+                  <option value="Positive">Positive</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-slate-400 mb-1">Extracurriculars</label>
+                <select id="Extracurricular_Activities" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-indigo-500">
+                  <option value="No" selected>No</option>
+                  <option value="Yes">Yes</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-slate-400 mb-1">Internet Access</label>
+                <select id="Internet_Access" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-indigo-500">
+                  <option value="Yes" selected>Yes</option>
+                  <option value="No">No</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-slate-400 mb-1">Teacher Quality</label>
+                <select id="Teacher_Quality" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-indigo-500">
+                  <option value="Low">Low</option>
+                  <option value="Medium" selected>Medium</option>
+                  <option value="High">High</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-slate-400 mb-1">Family Income</label>
+                <select id="Family_Income" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-indigo-500">
+                  <option value="Low">Low</option>
+                  <option value="Medium" selected>Medium</option>
+                  <option value="High">High</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-slate-400 mb-1">Learning Disabilities</label>
+                <select id="Learning_Disabilities" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-indigo-500">
+                  <option value="No" selected>No</option>
+                  <option value="Yes">Yes</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-slate-400 mb-1">Parental Education</label>
+                <select id="Parental_Education_Level" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-indigo-500">
+                  <option value="High School" selected>High School</option>
+                  <option value="College">College</option>
+                  <option value="Postgraduate">Postgraduate</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-slate-400 mb-1">Distance from Home</label>
+                <select id="Distance_from_Home" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-indigo-500">
+                  <option value="Near">Near</option>
+                  <option value="Moderate" selected>Moderate</option>
+                  <option value="Far">Far</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" id="submitBtn" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 transition">
+            Predict Exam Score & Generate Interventions
+          </button>
+        </form>
+      </div>
+
+      <!-- RIGHT COLUMN: Prediction Results, Interventions & Chart -->
+      <div class="lg:col-span-5 flex flex-col gap-6">
+        <!-- Prediction Score Card -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-base font-semibold text-white">Prediction Result</h2>
+            <span id="riskBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-400">
+              AWAITING INPUT
+            </span>
+          </div>
+
+          <div class="flex items-baseline gap-2 my-3">
+            <span id="scoreDisplay" class="text-5xl font-extrabold tracking-tight text-white">--</span>
+            <span class="text-slate-400 text-lg font-medium">/ 100</span>
+          </div>
+
+          <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden">
+            <div id="scoreBar" class="h-full bg-indigo-500 transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <p id="errorBox" class="hidden mt-3 text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-lg p-2.5"></p>
+        </div>
+
+        <!-- Early Intervention Suggestions -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+          <h2 class="text-base font-semibold text-white mb-1">Early Intervention Plan</h2>
+          <p class="text-xs text-slate-400 mb-4">Top actionable levers ranked by simulated mark gain</p>
+          <div id="suggestionsList" class="space-y-3">
+            <p class="text-xs text-slate-500 italic">Submit a student profile to view personalized recommendations.</p>
+          </div>
+        </div>
+
+        <!-- Feature Importance Chart -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+          <h2 class="text-base font-semibold text-white mb-1">Model Feature Importance</h2>
+          <p class="text-xs text-slate-400 mb-4">Top predictors from your trained Ridge pipeline</p>
+          <div class="h-56">
+            <canvas id="importanceChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- Minimal Footer -->
+  <footer class="border-t border-slate-800/70 py-4 text-center text-xs text-slate-500">
+    EduPulse ML &bull; FastAPI + scikit-learn Ridge Pipeline
+  </footer>
+
+  <script>
+    const SLIDERS = [
+      { id: "Hours_Studied", suffix: "" },
+      { id: "Attendance", suffix: "%" },
+      { id: "Previous_Scores", suffix: "" },
+      { id: "Tutoring_Sessions", suffix: "" },
+      { id: "Physical_Activity", suffix: "" }
+    ];
+
+    const ALL_FIELDS = [
+      "Hours_Studied", "Attendance", "Previous_Scores", "Tutoring_Sessions", "Physical_Activity",
+      "Parental_Involvement", "Access_to_Resources", "Extracurricular_Activities",
+      "Motivation_Level", "Internet_Access", "Family_Income", "Teacher_Quality",
+      "Peer_Influence", "Learning_Disabilities", "Parental_Education_Level", "Distance_from_Home"
+    ];
+
+    const PRESETS = {
+      risk: {
+        Hours_Studied: 12, Attendance: 68, Previous_Scores: 62, Tutoring_Sessions: 0, Physical_Activity: 1,
+        Parental_Involvement: "Low", Access_to_Resources: "Low", Extracurricular_Activities: "No",
+        Motivation_Level: "Low", Internet_Access: "Yes", Family_Income: "Medium", Teacher_Quality: "Medium",
+        Peer_Influence: "Negative", Learning_Disabilities: "No", Parental_Education_Level: "High School",
+        Distance_from_Home: "Moderate"
+      },
+      moderate: {
+        Hours_Studied: 19, Attendance: 80, Previous_Scores: 74, Tutoring_Sessions: 1, Physical_Activity: 3,
+        Parental_Involvement: "Medium", Access_to_Resources: "Medium", Extracurricular_Activities: "Yes",
+        Motivation_Level: "Medium", Internet_Access: "Yes", Family_Income: "Medium", Teacher_Quality: "Medium",
+        Peer_Influence: "Neutral", Learning_Disabilities: "No", Parental_Education_Level: "College",
+        Distance_from_Home: "Moderate"
+      },
+      strong: {
+        Hours_Studied: 28, Attendance: 95, Previous_Scores: 88, Tutoring_Sessions: 3, Physical_Activity: 4,
+        Parental_Involvement: "High", Access_to_Resources: "High", Extracurricular_Activities: "Yes",
+        Motivation_Level: "High", Internet_Access: "Yes", Family_Income: "High", Teacher_Quality: "High",
+        Peer_Influence: "Positive", Learning_Disabilities: "No", Parental_Education_Level: "Postgraduate",
+        Distance_from_Home: "Near"
+      }
+    };
+
+    let importanceDataCache = null;
+    let importanceChartInstance = null;
+    let hasRunInitialPrediction = false;
+
+    function switchView(viewName) {
+      const views = ["home", "tutorial", "predictor"];
+      views.forEach((v) => {
+        const section = document.getElementById(`view-${v}`);
+        const navBtn = document.getElementById(`nav-${v}`);
+        if (v === viewName) {
+          section.classList.remove("hidden");
+          navBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow transition";
+        } else {
+          section.classList.add("hidden");
+          navBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition";
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      if (viewName === "predictor") {
+        renderImportanceChart();
+        if (!hasRunInitialPrediction) {
+          hasRunInitialPrediction = true;
+          runPrediction();
+        }
+      }
+    }
+
+    function trySampleStudent() {
+      hasRunInitialPrediction = true;
+      switchView("predictor");
+      loadPreset("risk");
+    }
+
+    // Sync slider labels
+    SLIDERS.forEach(({ id, suffix }) => {
+      const el = document.getElementById(id);
+      const label = document.getElementById(`val_${id}`);
+      el.addEventListener("input", () => { label.textContent = el.value + suffix; });
+    });
+
+    function loadPreset(name) {
+      const data = PRESETS[name];
+      ALL_FIELDS.forEach((field) => {
+        const el = document.getElementById(field);
+        el.value = data[field];
+        const sliderMeta = SLIDERS.find((s) => s.id === field);
+        if (sliderMeta) {
+          document.getElementById(`val_${field}`).textContent = data[field] + sliderMeta.suffix;
+        }
+      });
+      runPrediction();
+    }
+
+    async function checkHealth() {
+      const dot = document.getElementById("healthDot");
+      const text = document.getElementById("healthText");
+      try {
+        const res = await fetch("/health");
+        const data = await res.json();
+        if (data.model_loaded) {
+          dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+          text.textContent = `Model Ready (${data.expected_features} features)`;
+        } else {
+          dot.className = "w-2 h-2 rounded-full bg-rose-500";
+          text.textContent = "Bundle Not Loaded";
+        }
+      } catch {
+        dot.className = "w-2 h-2 rounded-full bg-rose-500";
+        text.textContent = "API Offline";
+      }
+    }
+
+    async function fetchImportance() {
+      try {
+        const res = await fetch("/importance");
+        if (!res.ok) return;
+        importanceDataCache = await res.json();
+        // If user is already on predictor tab, render immediately
+        if (!document.getElementById("view-predictor").classList.contains("hidden")) {
+          renderImportanceChart();
+        }
+      } catch (err) {
+        console.error("Failed to fetch feature importance:", err);
+      }
+    }
+
+    function renderImportanceChart() {
+      if (!importanceDataCache) return;
+      if (importanceChartInstance) {
+        importanceChartInstance.resize();
+        return;
+      }
+
+      const topEntries = Object.entries(importanceDataCache).slice(0, 8);
+      const labels = topEntries.map(([k]) => k.replaceAll("_", " "));
+      const values = topEntries.map(([, v]) => v);
+
+      importanceChartInstance = new Chart(document.getElementById("importanceChart"), {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [{
+            label: "Permutation R² Drop",
+            data: values,
+            backgroundColor: "#6366f1",
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { color: "#1e293b" } },
+            y: { ticks: { color: "#e2e8f0", font: { size: 10 } }, grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    async function runPrediction() {
+      const btn = document.getElementById("submitBtn");
+      const errBox = document.getElementById("errorBox");
+      errBox.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "Running Inference...";
+
+      const payload = {};
+      ALL_FIELDS.forEach((field) => {
+        const val = document.getElementById(field).value;
+        payload[field] = SLIDERS.some((s) => s.id === field) ? parseInt(val, 10) : val;
+      });
+
+      try {
+        const res = await fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const errData = await res.json();
+          throw new Error(errData.detail || "Prediction request failed.");
+        }
+
+        const data = await res.json();
+        renderResult(data);
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Predict Exam Score & Generate Interventions";
+      }
+    }
+
+    function renderResult(data) {
+      const score = data.predicted_exam_score;
+      const risk = data.risk_status;
+
+      document.getElementById("scoreDisplay").textContent = score.toFixed(2);
+      const bar = document.getElementById("scoreBar");
+      const badge = document.getElementById("riskBadge");
+
+      bar.style.width = `${Math.min(100, Math.max(0, score))}%`;
+
+      if (risk === "CRITICAL RISK") {
+        badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40";
+        bar.className = "h-full bg-rose-500 transition-all duration-500";
+      } else if (risk === "MODERATE RISK") {
+        badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40";
+        bar.className = "h-full bg-amber-400 transition-all duration-500";
+      } else {
+        badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+        bar.className = "h-full bg-emerald-500 transition-all duration-500";
+      }
+      badge.textContent = risk;
+
+      const list = document.getElementById("suggestionsList");
+      if (!data.suggestions.length) {
+        list.innerHTML = `<div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-300">
+          Strong academic profile across all tracked habits. Maintain current routine!
+        </div>`;
+        return;
+      }
+
+      list.innerHTML = data.suggestions.map((s, idx) => `
+        <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 hover:border-indigo-500/40 transition">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-xs font-semibold text-white">
+              ${idx + 1}. ${s.feature.replaceAll("_", " ")}
+              <span class="text-slate-400 font-normal">(${s.current_value} &rarr; ${s.target_value})</span>
+            </span>
+            <span class="shrink-0 px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              +${s.estimated_mark_gain.toFixed(2)} marks
+            </span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">${s.recommendation}</p>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("predictForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      runPrediction();
+    });
+
+    // Initialize on Starting Page (Home)
+    switchView("home");
+    checkHealth();
+    fetchImportance();
+  </script>
+</body>
+</html>
